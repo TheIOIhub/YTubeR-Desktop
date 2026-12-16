@@ -1,0 +1,18 @@
+{
+  "$schema": "https://wails.io/schemas/config.v2.json",
+  "name": "ytuber-desktop",
+  "outputfilename": "ytuber-desktop",
+  "frontend:install": "npm install",
+  "frontend:build": "npm run build",
+  "frontend:dev:watcher": "npm run dev",
+  "frontend:dev:serverUrl": "auto",
+  "author": {
+    "name": "TheIOIhub",
+    "email": "344971533+TheIOIhub@users.noreply.github.com"
+  },
+  "info": {
+    "companyName": "YTubeR",
+    "productName": "YTubeR",
+    "productVersion": "0.1.0"
+  }
+}
