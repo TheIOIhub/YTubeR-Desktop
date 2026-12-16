@@ -7,7 +7,9 @@ import (
 
 // App struct
 type App struct {
-	ctx context.Context
+	ctx       context.Context
+	proxy     *mediaProxy
+	proxyBase string
 }
 
 // NewApp creates a new App application struct
@@ -19,6 +21,16 @@ func NewApp() *App {
 // so we can call the runtime methods
 func (a *App) startup(ctx context.Context) {
 	a.ctx = ctx
+	proxy, err := startMediaProxy()
+	if err == nil {
+		a.proxy = proxy
+		a.proxyBase = proxy.base
+	}
+}
+
+// MediaProxyBase returns the localhost media proxy base URL ("" if it failed to start).
+func (a *App) MediaProxyBase() string {
+	return a.proxyBase
 }
 
 // Greet returns a greeting for the given name
