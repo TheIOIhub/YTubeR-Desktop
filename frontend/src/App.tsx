@@ -7,6 +7,11 @@ import {t, type Lang} from './i18n'
 import HomeView from './views/HomeView'
 import SearchView from './views/SearchView'
 import WatchView from './views/WatchView'
+import ShortsView from './views/ShortsView'
+import ChannelView from './views/ChannelView'
+import SubscriptionsView from './views/SubscriptionsView'
+import HistoryView from './views/HistoryView'
+import PlaylistView from './views/PlaylistView'
 
 export type View =
     | {name: 'home'}
@@ -80,11 +85,11 @@ export default function App() {
                 onChannel={openChannel}
             />
         ); break
-        case 'shorts': content = <Placeholder title={t(lang, 'shorts')}/>; break
-        case 'channel': content = <Placeholder title={`Channel: ${current.channelId}`}/>; break
-        case 'subscriptions': content = <Placeholder title={t(lang, 'subscriptions')}/>; break
-        case 'history': content = <Placeholder title={t(lang, 'history')}/>; break
-        case 'playlist': content = <Placeholder title={`Playlist: ${current.playlistId}`}/>; break
+        case 'shorts': content = <ShortsView initialVideoId={current.videoId} lang={lang} region={region} onOpenWatch={id => openWatch(id)} onChannel={openChannel}/>; break
+        case 'channel': content = <ChannelView channelId={current.channelId} lang={lang} onOpen={id => openWatch(id)} onChannel={openChannel}/>; break
+        case 'subscriptions': content = <SubscriptionsView lang={lang} onOpen={id => openWatch(id)} onChannel={openChannel} onHome={() => navigateTop({name: 'home'})}/>; break
+        case 'history': content = <HistoryView lang={lang} onOpen={id => openWatch(id)}/>; break
+        case 'playlist': content = <PlaylistView playlistId={current.playlistId} lang={lang} onOpenInPlaylist={(id, pid, q) => openWatch(id, pid, q)}/>; break
         case 'settings': content = <Placeholder title={t(lang, 'settings')}/>; break
     }
 

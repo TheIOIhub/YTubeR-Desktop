@@ -67,6 +67,10 @@ export const dict: Record<Lang, Record<string, string>> = {
         loading: 'Loading…',
         refresh: 'Refresh',
         subscribers: 'subscribers',
+        more: '...more',
+        less: 'Show less',
+        clearConfirm: 'Click again to confirm',
+        open: 'Open',
     },
     ua: {
         home: 'Головна',
@@ -134,6 +138,10 @@ export const dict: Record<Lang, Record<string, string>> = {
         loading: 'Завантаження…',
         refresh: 'Оновити',
         subscribers: 'підписників',
+        more: '...ще',
+        less: 'Згорнути',
+        clearConfirm: 'Натисніть ще раз для підтвердження',
+        open: 'Відкрити',
     },
 }
 

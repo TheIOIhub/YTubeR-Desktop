@@ -4,7 +4,7 @@ import {
     GetPlaylist, GetSearchHistory, GetSegments, GetSettings, GetStreams, GetSubscriptions,
     GetSubscriptionsFeed, GetSuggestions, IsSubscribed, MediaProxyBase, RemoveHistory,
     SaveSettings as SaveSettingsBinding, Search, TestInstance, TestInstanceKind,
-    ToggleSubscription,
+    ToggleSubscription, GetChannelShorts,
 } from '../wailsjs/go/main/App'
 import {main} from '../wailsjs/go/models'
 
@@ -17,6 +17,7 @@ export const getStreams = (id: string) => GetStreams(id)
 export const getComments = (id: string, nextpage: string) => GetComments(id, nextpage)
 export const getChannel = (id: string, nextpage: string) => GetChannel(id, nextpage)
 export const getPlaylist = (id: string, nextpage: string) => GetPlaylist(id, nextpage)
+export const getChannelShorts = (id: string, nextpage: string) => GetChannelShorts(id, nextpage)
 export const getSegments = (id: string, categories: string[]) => GetSegments(id, categories)
 export const getFeed = (limitPerChannel: number) => GetSubscriptionsFeed(limitPerChannel)
 export const getSettings = () => GetSettings()

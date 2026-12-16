@@ -137,6 +137,13 @@ type Channel struct {
 	Nextpage        string       `json:"nextpage"`
 }
 
+// ChannelShortsPage is the single-return wrapper for GetChannelShorts
+// (Wails bindings handle multi-return values unreliably).
+type ChannelShortsPage struct {
+	Items    []StreamItem `json:"items"`
+	Nextpage string       `json:"nextpage"`
+}
+
 type Playlist struct {
 	ID             string       `json:"id"`
 	Name           string       `json:"name"`

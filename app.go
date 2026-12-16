@@ -148,6 +148,10 @@ func (a *App) GetPlaylist(id, nextpage string) (*Playlist, error) {
 	return a.client.GetPlaylist(a.bctx(), id, nextpage)
 }
 
+func (a *App) GetChannelShorts(id, nextpage string) (*ChannelShortsPage, error) {
+	return a.client.GetChannelShorts(a.bctx(), id, nextpage)
+}
+
 func (a *App) GetSegments(videoID string, categories []string) ([]Segment, error) {
 	return a.sb.GetSegments(a.bctx(), videoID, categories)
 }

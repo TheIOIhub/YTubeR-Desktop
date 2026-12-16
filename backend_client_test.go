@@ -221,6 +221,51 @@ func TestInvidiousSuggestionsObjectShape(t *testing.T) {
 	}
 }
 
+func TestGetChannelShortsInvidious(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/api/v1/channels/UCx/shorts" {
+			http.NotFound(w, r)
+			return
+		}
+		if r.URL.Query().Get("continuation") == "tok1" {
+			_, _ = w.Write([]byte(`{"videos":[{"type":"video","title":"Short Two","videoId":"short22222","lengthSeconds":45,"published":1700000100}],"continuation":"tok2"}`))
+			return
+		}
+		_, _ = w.Write([]byte(`{"videos":[{"type":"video","title":"Short One","videoId":"short11111","lengthSeconds":30,"published":1700000200}],"continuation":"tok1"}`))
+	}))
+	defer srv.Close()
+	c := NewBackendClient("invidious")
+	c.Presets = []string{srv.URL}
+	page, err := c.GetChannelShorts(context.Background(), "UCx", "")
+	if err != nil || page == nil || len(page.Items) != 1 || page.Items[0].Title != "Short One" || page.Nextpage != "tok1" {
+		t.Fatalf("page1=%+v err=%v", page, err)
+	}
+	if !page.Items[0].IsShort {
+		t.Fatalf("30s item should be marked short: %+v", page.Items[0])
+	}
+	page2, err := c.GetChannelShorts(context.Background(), "UCx", "tok1")
+	if err != nil || page2 == nil || len(page2.Items) != 1 || page2.Nextpage != "tok2" {
+		t.Fatalf("page2=%+v err=%v", page2, err)
+	}
+}
+
+func TestGetPlaylistInvidiousMaps(t *testing.T) {
+	srv := fixtureServer(t, map[string]string{"/api/v1/playlists/PLAID2jaooX6MPalf-erM4S-mDDiZp6NDX": "testdata/playlist.json"})
+	defer srv.Close()
+	c := NewBackendClient("invidious")
+	c.Presets = []string{srv.URL}
+	pl, err := c.GetPlaylist(context.Background(), "PLAID2jaooX6MPalf-erM4S-mDDiZp6NDX", "")
+	if err != nil {
+		t.Fatalf("GetPlaylist: %v", err)
+	}
+	if pl.Name == "" || pl.Videos != 54 {
+		t.Fatalf("playlist = %+v", pl)
+	}
+	if len(pl.RelatedStreams) == 0 || pl.RelatedStreams[0].URL == "" {
+		t.Fatalf("related = %+v", pl.RelatedStreams)
+	}
+}
+
 func TestSearchInvidiousMapsTypes(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")

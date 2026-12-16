@@ -469,6 +469,31 @@ func (c *BackendClient) invidiousChannel(ctx context.Context, id, nextpage strin
 	return ch, nil
 }
 
+func (c *BackendClient) invidiousChannelShorts(ctx context.Context, id, nextpage string) (*ChannelShortsPage, error) {
+	q := url.Values{"sort_by": {"newest"}}
+	if nextpage != "" {
+		q.Set("continuation", nextpage)
+	}
+	var raw struct {
+		Videos       []invItem `json:"videos"`
+		Continuation string    `json:"continuation"`
+	}
+	_, err := c.fetchJSON(ctx, "/api/v1/channels/"+url.PathEscape(id)+"/shorts", q, nextpage != "", &raw)
+	if err != nil {
+		return nil, err
+	}
+	items := make([]StreamItem, 0, len(raw.Videos))
+	for _, it := range raw.Videos {
+		if it.VideoID == "" {
+			continue
+		}
+		si := it.toStreamItem()
+		si.IsShort = true // endpoint is shorts-only; trust it over reported length
+		items = append(items, si)
+	}
+	return &ChannelShortsPage{Items: items, Nextpage: raw.Continuation}, nil
+}
+
 func (c *BackendClient) invidiousPlaylist(ctx context.Context, id, nextpage string) (*Playlist, error) {
 	q := url.Values{}
 	if nextpage != "" {

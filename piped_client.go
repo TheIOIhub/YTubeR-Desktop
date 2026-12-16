@@ -369,3 +369,29 @@ func (c *BackendClient) GetPlaylist(ctx context.Context, id, nextpage string) (*
 	}
 	return c.invidiousPlaylist(ctx, id, nextpage)
 }
+
+// GetChannelShorts returns one channel's Shorts (<=60s items) and the next
+// continuation token ("" when exhausted).
+func (c *BackendClient) GetChannelShorts(ctx context.Context, id, nextpage string) (*ChannelShortsPage, error) {
+	if c.Kind == BackendPiped {
+		return c.pipedChannelShorts(ctx, id, nextpage)
+	}
+	return c.invidiousChannelShorts(ctx, id, nextpage)
+}
+
+func (c *BackendClient) pipedChannelShorts(ctx context.Context, id, nextpage string) (*ChannelShortsPage, error) {
+	// Piped has no dedicated shorts endpoint in the unauthenticated API;
+	// degrade to filtering the channel's video list for short items.
+	ch, err := c.pipedChannel(ctx, id, nextpage)
+	if err != nil {
+		return nil, err
+	}
+	items := make([]StreamItem, 0)
+	for _, it := range ch.RelatedStreams {
+		if it.IsShort || (it.Duration > 0 && it.Duration <= 60) {
+			it.IsShort = true
+			items = append(items, it)
+		}
+	}
+	return &ChannelShortsPage{Items: items, Nextpage: ch.Nextpage}, nil
+}
