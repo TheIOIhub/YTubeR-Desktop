@@ -6,6 +6,7 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"net/url"
 	"regexp"
 	"strings"
 	"time"
@@ -60,6 +61,7 @@ func startMediaProxy() (*mediaProxy, error) {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/media", p.handleMedia)
 	mux.HandleFunc("/manifest", p.handleManifest)
+	mux.HandleFunc("/hls", p.handleHLS)
 	go func() { _ = http.Serve(ln, mux) }()
 	return p, nil
 }
@@ -128,4 +130,69 @@ func (p *mediaProxy) handleManifest(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Access-Control-Allow-Origin", "*")
 	w.Header().Set("Content-Type", "application/dash+xml")
 	_, _ = io.WriteString(w, rewriteManifestURLs(string(body), prefix))
+}
+
+var hlsURIAttrRe = regexp.MustCompile(`URI="([^"]+)"`)
+
+// rewriteHLSPlaylist rewrites every URI line and URI="..." attribute to a
+// proxy URL, resolving relatives against the original playlist URL.
+// Playlist URIs (paths ending in .m3u8) go to /hls, segments to /media.
+func rewriteHLSPlaylist(content, prefix, playlistURL string) string {
+	base, _ := url.Parse(playlistURL)
+	resolve := func(raw string) string {
+		abs := raw
+		if base != nil {
+			if u, err := url.Parse(raw); err == nil {
+				abs = base.ResolveReference(u).String()
+			}
+		}
+		kind := "media"
+		if u, err := url.Parse(abs); err == nil && strings.HasSuffix(strings.ToLower(u.Path), ".m3u8") {
+			kind = "hls"
+		}
+		return prefix + "/" + kind + "?u=" + encodeMediaURL(abs)
+	}
+	lines := strings.Split(content, "\n")
+	for i, line := range lines {
+		trimmed := strings.TrimSpace(line)
+		if trimmed == "" {
+			continue
+		}
+		if strings.HasPrefix(trimmed, "#") {
+			lines[i] = hlsURIAttrRe.ReplaceAllStringFunc(line, func(m string) string {
+				orig := hlsURIAttrRe.FindStringSubmatch(m)[1]
+				return `URI="` + resolve(orig) + `"`
+			})
+			continue
+		}
+		lines[i] = resolve(trimmed)
+	}
+	return strings.Join(lines, "\n")
+}
+
+func (p *mediaProxy) handleHLS(w http.ResponseWriter, r *http.Request) {
+	target, err := decodeMediaURL(r.URL.Query().Get("u"))
+	if err != nil || target == "" {
+		http.Error(w, "bad hls url", http.StatusBadRequest)
+		return
+	}
+	resp, err := p.fetchUpstream(r, target, 30*time.Second)
+	if err != nil {
+		http.Error(w, fmt.Sprintf("upstream hls fetch failed: %v", err), http.StatusBadGateway)
+		return
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		http.Error(w, fmt.Sprintf("upstream hls status %d", resp.StatusCode), http.StatusBadGateway)
+		return
+	}
+	body, err := io.ReadAll(resp.Body)
+	if err != nil {
+		http.Error(w, "hls read failed", http.StatusBadGateway)
+		return
+	}
+	prefix := "http://" + r.Host
+	w.Header().Set("Access-Control-Allow-Origin", "*")
+	w.Header().Set("Content-Type", "application/vnd.apple.mpegurl")
+	_, _ = io.WriteString(w, rewriteHLSPlaylist(string(body), prefix, target))
 }
