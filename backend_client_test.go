@@ -203,6 +203,24 @@ func TestGetCommentsInvidiousMaps(t *testing.T) {
 	}
 }
 
+func TestInvidiousSuggestionsObjectShape(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/api/v1/search/suggestions" || r.URL.Query().Get("q") != "lofi" {
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"query":"lofi","suggestions":["lofi","lofi girl","lofi beats"]}`))
+	}))
+	defer srv.Close()
+	c := NewBackendClient("invidious")
+	c.Presets = []string{srv.URL}
+	got, err := c.Suggestions(context.Background(), "lofi")
+	if err != nil || len(got) != 3 || got[1] != "lofi girl" {
+		t.Fatalf("suggestions=%v err=%v", got, err)
+	}
+}
+
 func TestSearchInvidiousMapsTypes(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")

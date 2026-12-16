@@ -4,6 +4,8 @@ import TopBar from './components/TopBar'
 import Sidebar from './components/Sidebar'
 import {getSettings} from './api'
 import {t, type Lang} from './i18n'
+import HomeView from './views/HomeView'
+import SearchView from './views/SearchView'
 
 export type View =
     | {name: 'home'}
@@ -53,11 +55,15 @@ export default function App() {
     const pushView = (view: View) => setStack(prev => [...prev, view])
     const back = () => setStack(prev => (prev.length > 1 ? prev.slice(0, -1) : prev))
 
+    const openWatch = (videoId: string) => pushView({name: 'watch', videoId})
+    const openChannel = (channelId: string) => pushView({name: 'channel', channelId})
+    const openPlaylist = (playlistId: string) => pushView({name: 'playlist', playlistId})
+
     // Real views are mounted here by later tasks; placeholders keep the shell compiling.
     let content: React.ReactNode
     switch (current.name) {
-        case 'home': content = <Placeholder title={t(lang, 'home')}/>; break
-        case 'search': content = <Placeholder title={`${t(lang, 'searchPlaceholder')}: ${current.query}`}/>; break
+        case 'home': content = <HomeView lang={lang} region={region} onOpen={openWatch} onChannel={openChannel}/>; break
+        case 'search': content = <SearchView query={current.query} lang={lang} onOpen={openWatch} onChannel={openChannel} onPlaylist={openPlaylist}/>; break
         case 'watch': content = <Placeholder title={`Watch: ${current.videoId}`}/>; break
         case 'shorts': content = <Placeholder title={t(lang, 'shorts')}/>; break
         case 'channel': content = <Placeholder title={`Channel: ${current.channelId}`}/>; break

@@ -64,6 +64,9 @@ export const dict: Record<Lang, Record<string, string>> = {
         save: 'Save',
         saved: 'Saved',
         instanceNote: 'Streaming goes through the selected instance. If videos fail to play, try another instance or your own.',
+        loading: 'Loading…',
+        refresh: 'Refresh',
+        subscribers: 'subscribers',
     },
     ua: {
         home: 'Головна',
@@ -128,6 +131,9 @@ export const dict: Record<Lang, Record<string, string>> = {
         save: 'Зберегти',
         saved: 'Збережено',
         instanceNote: 'Відео транслюються через обраний інстанс. Якщо відео не грають — спробуйте інший інстанс або власний.',
+        loading: 'Завантаження…',
+        refresh: 'Оновити',
+        subscribers: 'підписників',
     },
 }
 
