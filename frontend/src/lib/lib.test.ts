@@ -1,7 +1,7 @@
 import {describe, expect, it} from 'vitest'
 import {generateDashManifest} from './dash'
 import {formatDuration, formatViews} from './format'
-import {channelIdFromUrl, playlistIdFromUrl, videoIdFromUrl} from './ids'
+import {channelIdFromUrl, nextInQueue, playlistIdFromUrl, videoIdFromUrl} from './ids'
 import {segmentAt, skipTarget} from './sponsor'
 import {dict, t} from '../i18n'
 
@@ -109,6 +109,15 @@ describe('format', () => {
         expect(formatViews(1500)).toBe('1.5K')
         expect(formatViews(3400000)).toBe('3.4M')
         expect(formatViews(1200000000)).toBe('1.2B')
+    })
+})
+
+describe('nextInQueue', () => {
+    it('returns next video or null at end', () => {
+        expect(nextInQueue(['a', 'b', 'c'], 'a')).toBe('b')
+        expect(nextInQueue(['a', 'b', 'c'], 'c')).toBeNull()
+        expect(nextInQueue(undefined, 'a')).toBeNull()
+        expect(nextInQueue(['a'], 'zzz')).toBeNull()
     })
 })
 

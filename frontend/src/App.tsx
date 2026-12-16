@@ -2,10 +2,11 @@ import {useEffect, useState} from 'react'
 import './App.css'
 import TopBar from './components/TopBar'
 import Sidebar from './components/Sidebar'
-import {getSettings} from './api'
+import {getSettings, type main} from './api'
 import {t, type Lang} from './i18n'
 import HomeView from './views/HomeView'
 import SearchView from './views/SearchView'
+import WatchView from './views/WatchView'
 
 export type View =
     | {name: 'home'}
@@ -33,8 +34,9 @@ function Placeholder({title}: {title: string}) {
 }
 
 export default function App() {
-    const [lang, setLang] = useState<Lang>('en')
-    const [region, setRegion] = useState('US')
+    const [settings, setSettings] = useState<main.Settings | null>(null)
+    const lang: Lang = settings?.language === 'ua' ? 'ua' : 'en'
+    const region = settings?.region || 'US'
     const [stack, setStack] = useState<View[]>([{name: 'home'}])
     const current = stack[stack.length - 1]
 
@@ -43,8 +45,7 @@ export default function App() {
         getSettings()
             .then(s => {
                 if (cancelled || !s) return
-                if (s.language === 'ua' || s.language === 'en') setLang(s.language)
-                if (s.region) setRegion(s.region)
+                setSettings(s)
                 if (s.startPage === 'subscriptions') setStack([{name: 'subscriptions'}])
             })
             .catch(() => { /* defaults stay */ })
@@ -55,7 +56,7 @@ export default function App() {
     const pushView = (view: View) => setStack(prev => [...prev, view])
     const back = () => setStack(prev => (prev.length > 1 ? prev.slice(0, -1) : prev))
 
-    const openWatch = (videoId: string) => pushView({name: 'watch', videoId})
+    const openWatch = (videoId: string, playlistId?: string, queue?: string[]) => pushView({name: 'watch', videoId, playlistId, queue})
     const openChannel = (channelId: string) => pushView({name: 'channel', channelId})
     const openPlaylist = (playlistId: string) => pushView({name: 'playlist', playlistId})
 
@@ -64,7 +65,21 @@ export default function App() {
     switch (current.name) {
         case 'home': content = <HomeView lang={lang} region={region} onOpen={openWatch} onChannel={openChannel}/>; break
         case 'search': content = <SearchView query={current.query} lang={lang} onOpen={openWatch} onChannel={openChannel} onPlaylist={openPlaylist}/>; break
-        case 'watch': content = <Placeholder title={`Watch: ${current.videoId}`}/>; break
+        case 'watch': content = (
+            <WatchView
+                videoId={current.videoId}
+                playlistId={current.playlistId}
+                queue={current.queue}
+                lang={lang}
+                settings={{
+                    autoplay: settings?.autoplay ?? true,
+                    sponsorBlockEnabled: settings?.sponsorBlockEnabled ?? true,
+                    sponsorBlockCategories: settings?.sponsorBlockCategories && settings.sponsorBlockCategories.length > 0 ? settings.sponsorBlockCategories : ['sponsor'],
+                }}
+                onOpen={openWatch}
+                onChannel={openChannel}
+            />
+        ); break
         case 'shorts': content = <Placeholder title={t(lang, 'shorts')}/>; break
         case 'channel': content = <Placeholder title={`Channel: ${current.channelId}`}/>; break
         case 'subscriptions': content = <Placeholder title={t(lang, 'subscriptions')}/>; break
