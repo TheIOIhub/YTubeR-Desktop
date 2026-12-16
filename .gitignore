@@ -1,0 +1,16 @@
+# Build artifacts
+build/
+*.exe
+
+# Frontend
+node_modules/
+frontend/dist/
+frontend/node_modules/
+
+# Local app data
+store.json
+store.json.bak
+
+# Tooling scratch
+.superpowers/
+scaffold-tmp/
