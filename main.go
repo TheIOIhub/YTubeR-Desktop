@@ -17,13 +17,15 @@ func main() {
 
 	// Create application with options
 	err := wails.Run(&options.App{
-		Title:  "ytuber-desktop",
-		Width:  1024,
-		Height: 768,
+		Title:     "YTubeR",
+		Width:     1280,
+		Height:    800,
+		MinWidth:  900,
+		MinHeight: 600,
 		AssetServer: &assetserver.Options{
 			Assets: assets,
 		},
-		BackgroundColour: &options.RGBA{R: 27, G: 38, B: 54, A: 1},
+		BackgroundColour: &options.RGBA{R: 15, G: 15, B: 15, A: 1},
 		OnStartup:        app.startup,
 		Bind: []interface{}{
 			app,
