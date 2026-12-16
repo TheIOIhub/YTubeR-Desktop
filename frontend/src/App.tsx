@@ -1,28 +1,89 @@
-import {useState} from 'react';
-import logo from './assets/images/logo-universal.png';
-import './App.css';
-import {Greet} from "../wailsjs/go/main/App";
+import {useEffect, useState} from 'react'
+import './App.css'
+import TopBar from './components/TopBar'
+import Sidebar from './components/Sidebar'
+import {getSettings} from './api'
+import {t, type Lang} from './i18n'
 
-function App() {
-    const [resultText, setResultText] = useState("Please enter your name below 👇");
-    const [name, setName] = useState('');
-    const updateName = (e: any) => setName(e.target.value);
-    const updateResultText = (result: string) => setResultText(result);
+export type View =
+    | {name: 'home'}
+    | {name: 'search'; query: string}
+    | {name: 'watch'; videoId: string; playlistId?: string; queue?: string[]}
+    | {name: 'shorts'; videoId?: string}
+    | {name: 'channel'; channelId: string}
+    | {name: 'subscriptions'}
+    | {name: 'history'}
+    | {name: 'playlist'; playlistId: string}
+    | {name: 'settings'}
 
-    function greet() {
-        Greet(name).then(updateResultText);
+function viewForName(name: string): View {
+    switch (name) {
+        case 'shorts': return {name: 'shorts'}
+        case 'subscriptions': return {name: 'subscriptions'}
+        case 'history': return {name: 'history'}
+        case 'settings': return {name: 'settings'}
+        default: return {name: 'home'}
+    }
+}
+
+function Placeholder({title}: {title: string}) {
+    return <div><h2>{title}</h2></div>
+}
+
+export default function App() {
+    const [lang, setLang] = useState<Lang>('en')
+    const [region, setRegion] = useState('US')
+    const [stack, setStack] = useState<View[]>([{name: 'home'}])
+    const current = stack[stack.length - 1]
+
+    useEffect(() => {
+        let cancelled = false
+        getSettings()
+            .then(s => {
+                if (cancelled || !s) return
+                if (s.language === 'ua' || s.language === 'en') setLang(s.language)
+                if (s.region) setRegion(s.region)
+                if (s.startPage === 'subscriptions') setStack([{name: 'subscriptions'}])
+            })
+            .catch(() => { /* defaults stay */ })
+        return () => { cancelled = true }
+    }, [])
+
+    const navigateTop = (view: View) => setStack([view])
+    const pushView = (view: View) => setStack(prev => [...prev, view])
+    const back = () => setStack(prev => (prev.length > 1 ? prev.slice(0, -1) : prev))
+
+    // Real views are mounted here by later tasks; placeholders keep the shell compiling.
+    let content: React.ReactNode
+    switch (current.name) {
+        case 'home': content = <Placeholder title={t(lang, 'home')}/>; break
+        case 'search': content = <Placeholder title={`${t(lang, 'searchPlaceholder')}: ${current.query}`}/>; break
+        case 'watch': content = <Placeholder title={`Watch: ${current.videoId}`}/>; break
+        case 'shorts': content = <Placeholder title={t(lang, 'shorts')}/>; break
+        case 'channel': content = <Placeholder title={`Channel: ${current.channelId}`}/>; break
+        case 'subscriptions': content = <Placeholder title={t(lang, 'subscriptions')}/>; break
+        case 'history': content = <Placeholder title={t(lang, 'history')}/>; break
+        case 'playlist': content = <Placeholder title={`Playlist: ${current.playlistId}`}/>; break
+        case 'settings': content = <Placeholder title={t(lang, 'settings')}/>; break
     }
 
     return (
-        <div id="App">
-            <img src={logo} id="logo" alt="logo"/>
-            <div id="result" className="result">{resultText}</div>
-            <div id="input" className="input-box">
-                <input id="name" className="input" onChange={updateName} autoComplete="off" name="input" type="text"/>
-                <button className="btn" onClick={greet}>Greet</button>
+        <div className="app-shell" data-lang={lang} data-region={region}>
+            <TopBar
+                lang={lang}
+                onSearch={q => pushView({name: 'search', query: q})}
+                onHome={() => navigateTop({name: 'home'})}
+                onOpenSettings={() => navigateTop({name: 'settings'})}
+            />
+            <div className="layout">
+                <Sidebar lang={lang} current={current.name} onNavigate={name => navigateTop(viewForName(name))}/>
+                <main className="content">
+                    {stack.length > 1 && (
+                        <button className="back-btn" onClick={back}>← {t(lang, 'back')}</button>
+                    )}
+                    {content}
+                </main>
             </div>
         </div>
     )
 }
-
-export default App

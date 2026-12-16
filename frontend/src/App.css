@@ -1,59 +1,147 @@
-#app {
-    height: 100vh;
-    text-align: center;
+.app-shell {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
 }
 
-#logo {
-    display: block;
-    width: 50%;
-    height: 50%;
-    margin: auto;
-    padding: 10% 0 0;
-    background-position: center;
-    background-repeat: no-repeat;
-    background-size: 100% 100%;
-    background-origin: content-box;
+.topbar {
+    height: 56px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 0 16px;
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    z-index: 10;
 }
 
-.result {
-    height: 20px;
-    line-height: 20px;
-    margin: 1.5rem auto;
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: transparent;
+    border: 0;
+    color: var(--text);
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    cursor: pointer;
+    padding: 4px 0;
+    white-space: nowrap;
 }
 
-.input-box .btn {
-    width: 60px;
-    height: 30px;
-    line-height: 30px;
-    border-radius: 3px;
-    border: none;
-    margin: 0 0 0 20px;
-    padding: 0 8px;
+.logo-play {
+    display: inline-block;
+    width: 0;
+    height: 0;
+    border-left: 14px solid #ff0033;
+    border-top: 9px solid transparent;
+    border-bottom: 9px solid transparent;
+}
+
+.search-box {
+    flex: 0 1 560px;
+    margin: 0 auto;
+    display: flex;
+}
+
+.search-box input {
+    flex: 1;
+    min-width: 0;
+    background: #121212;
+    border: 1px solid var(--border);
+    border-radius: 20px 0 0 20px;
+    padding: 0 16px;
+    height: 36px;
+    outline: none;
+}
+
+.search-box input:focus {
+    border-color: var(--accent);
+}
+
+.search-box button {
+    width: 56px;
+    height: 36px;
+    background: var(--chip);
+    border: 1px solid var(--border);
+    border-left: 0;
+    border-radius: 0 20px 20px 0;
     cursor: pointer;
 }
 
-.input-box .btn:hover {
-    background-image: linear-gradient(to top, #cfd9df 0%, #e2ebf0 100%);
-    color: #333333;
+.icon-btn {
+    background: transparent;
+    border: 0;
+    color: var(--text);
+    font-size: 20px;
+    cursor: pointer;
+    padding: 6px;
+    border-radius: 50%;
 }
 
-.input-box .input {
-    border: none;
-    border-radius: 3px;
-    outline: none;
-    height: 30px;
-    line-height: 30px;
-    padding: 0 10px;
-    background-color: rgba(240, 240, 240, 1);
-    -webkit-font-smoothing: antialiased;
+.icon-btn:hover {
+    background: var(--chip);
 }
 
-.input-box .input:hover {
-    border: none;
-    background-color: rgba(255, 255, 255, 1);
+.layout {
+    display: flex;
+    flex: 1;
+    min-height: 0;
 }
 
-.input-box .input:focus {
-    border: none;
-    background-color: rgba(255, 255, 255, 1);
+.sidebar {
+    width: 200px;
+    flex-shrink: 0;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.sidebar button {
+    text-align: left;
+    background: transparent;
+    border: 0;
+    color: var(--text);
+    padding: 10px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.sidebar button:hover {
+    background: var(--chip);
+}
+
+.sidebar button.active {
+    background: var(--chip);
+    font-weight: 600;
+}
+
+.content {
+    flex: 1;
+    padding: 16px;
+    min-width: 0;
+}
+
+.back-btn {
+    background: transparent;
+    border: 0;
+    color: var(--accent);
+    cursor: pointer;
+    padding: 0 0 12px 0;
+    font-size: 14px;
+}
+
+@media (max-width: 900px) {
+    .sidebar {
+        width: 64px;
+    }
+    .sidebar button {
+        font-size: 11px;
+        text-align: center;
+        padding: 8px 4px;
+    }
 }
